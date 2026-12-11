@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Noah for Miramar Fundraiser</title>
-<meta name="claude:search" content="Event screen for Noah Witherspoon's Miramar City Commission fundraiser: plays campaign music or a live house, country or rock stream, shows his video ads one by one or on a loop, and fades to a title screen with his logo and the word Fundraiser when nobody touches it.">
+<meta name="claude:search" content="Event screen for Noah Witherspoon's Miramar City Commission fundraiser: plays campaign music or a house, country or rock mix, shows his video ads one by one or on a loop, and fades to a title screen with his logo and the word Fundraiser when nobody touches it.">
 <!--
   IDEA: an event screen that lives on a TV or tablet: music underneath, ads on demand, and a title screen that takes over when the room stops touching it
 -->
@@ -120,35 +120,23 @@ footer{margin:28px 0 0;padding:20px 0;text-align:center;font-size:13px;color:var
 
 <main class="wrap">
   <style>
-  .radio .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
-  .chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700}
+  .radio .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 16px}
+  .chip{min-height:64px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:900;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .chip small{font-weight:600;font-size:12px;color:var(--mute)}
   .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-  .rrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
-  .rbox{border-radius:10px;overflow:hidden;background:#0b2236;aspect-ratio:16/9;display:grid;place-items:center;color:#cfe0ee;text-align:center;padding:0;font-size:14px}
-  .rbox iframe{width:100%;height:100%;border:0;display:block}
-  .rbox p{padding:16px}
-  .rset label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
-  .rset .in{display:flex;gap:8px}
-  .rset input{flex:1;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:6px;padding:0 12px;font:16px "Red Hat Display",sans-serif}
-  .rset .hint{font-size:14px;color:var(--mute);margin-top:10px}
-  .rset .hint a{color:var(--navy);font-weight:700}
+  .chip[aria-pressed=true] small{color:#cfe2f3}
+  .rbox{border-radius:10px;overflow:hidden;background:#0b2236;aspect-ratio:16/9;max-width:720px;display:grid;place-items:center;color:#cfe0ee;text-align:center;font-size:15px}
+  .rbox iframe,.rbox>div{width:100%;height:100%;border:0;display:block}
+  .rctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .note{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:8px;background:#fff4d6;color:#5a4300}
-  @media(max-width:760px){.rrow{grid-template-columns:1fr}}
   </style>
   <section class="sec radio" aria-labelledby="radh">
-    <div class="eyebrow">Live radio</div>
-    <h2 id="radh">Play a live music stream</h2>
+    <div class="eyebrow">Music</div>
+    <h2 id="radh">Pick a genre</h2>
     <div class="chips" id="chips"></div>
-    <div class="rrow">
-      <div class="rbox" id="rbox"><p>Pick a station, then press play.</p></div>
-      <div class="rset">
-        <label for="rurl" id="rlab">YouTube link for this station</label>
-        <div class="in"><input id="rurl" inputmode="url" placeholder="Paste a YouTube live link"><button class="btn red" type="button" id="rgo">Play</button></div>
-        <p class="hint">Need one? <a id="rfind" href="#" target="_blank" rel="noopener">Find a live stream on YouTube</a>, copy its link and paste it here. The page remembers each station's link on this device. If a stream says it can't be played here, try a different one.</p>
-        <p class="hint">The campaign track in the bar below pauses when live radio plays, and live radio pauses while an ad plays.</p>
-        <p class="note" id="rnote" hidden>Live radio plays when this page is opened from your GitHub site. Inside Claude, embedded YouTube players are blocked.</p>
-      </div>
-    </div>
+    <div class="rbox" id="rwrap"><p id="rmsg">Tap a genre to start the music.</p></div>
+    <div class="rctl"><button class="btn ghost" type="button" id="rskip" hidden>Skip ›</button><button class="btn ghost" type="button" id="rstop" hidden>Stop</button></div>
+    <p class="note" id="rnote" hidden>The genre music plays when this page is opened from your GitHub site. Inside Claude, YouTube players are blocked.</p>
   </section>
 
   <section class="sec" aria-labelledby="adsh">
@@ -223,24 +211,32 @@ $('vol').addEventListener('input',()=>{clearInterval(fadeT);m.volume=target()});
 m.addEventListener('play',setUI);m.addEventListener('pause',setUI);
 m.addEventListener('timeupdate',()=>{if(m.duration)$('prog').style.width=(m.currentTime/m.duration*100)+'%'});
 
-/* ---- live radio (YouTube embed) ---- */
-const ST=[{k:'house',n:'House',q:'house music live radio 24/7'},{k:'country',n:'Country',q:'country music live radio 24/7'},{k:'rock',n:'Rock',q:'classic rock live radio 24/7'}];
-let st=ST[0],radioOn=false;
-const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const ytId=u=>{u=(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;const m=u.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/);return m?m[1]:''};
-const ytCmd=f=>{const fr=$('rbox').querySelector('iframe');if(fr)try{fr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'*')}catch(e){}};
-const drawChips=()=>{$('chips').innerHTML=ST.map(x=>`<button class="chip" type="button" data-k="${x.k}" aria-pressed="${x===st}">${x.n}</button>`).join('');
-  $('chips').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{st=ST.find(x=>x.k===b.dataset.k);drawChips();loadSt(false)}))};
-const loadSt=play=>{$('rlab').textContent='YouTube link for '+st.n;$('rurl').value=store.get('radio-'+st.k);$('rfind').href='https://www.youtube.com/results?search_query='+encodeURIComponent(st.q)+'&sp=EgJAAQ%253D%253D';if(play)startRadio()};
-const startRadio=()=>{const id=ytId($('rurl').value);if(!id){$('rbox').innerHTML='<p>That doesn\u2019t look like a YouTube link. Copy the link from the stream and paste it here.</p>';return}
-  store.set('radio-'+st.k,$('rurl').value.trim());
-  if(!m.paused)musicOff();
-  $('rbox').innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&enablejsapi=1&playsinline=1" allow="autoplay; encrypted-media" title="${st.n} live stream"></iframe>`;radioOn=true};
-$('rgo').addEventListener('click',startRadio);
-$('rurl').addEventListener('keydown',e=>{if(e.key==='Enter')startRadio()});
-if(!/github\.io$/.test(location.hostname))$('rnote').hidden=false;
-drawChips();loadSt(false);
-$('pp').addEventListener('click',()=>{if(radioOn&&m.paused){ytCmd('pauseVideo');radioOn=false}},true);
+/* ---- genre music (YouTube mixes) ---- */
+const ST=[
+  {k:'house',n:'House',d:'90s piano house',v:['3Iwaq5g35jw','fPOB2lc4YVw','IATOOIKJAjE','VrcWy0b-4dc','o8up8OVGAA0','FHZL9EBHhDY']},
+  {k:'country',n:'Country',d:'90s country hits',list:'PLGU4JkhzU95Afs99ATeCZGjDZM3P5e_Hf',v:['Osp6iVQaWrU']},
+  {k:'rock',n:'Rock',d:'Classic rock',v:['rxi9U8eNpKU','c0Fwc7Q9FvU','g4krafkOyVE']}
+];
+let st=null,radioOn=false,yp=null,ytReady=false,pend=null;
+const ytCmd=f=>{if(yp&&yp[f])try{yp[f]()}catch(e){}};
+const drawChips=()=>{$('chips').innerHTML=ST.map(x=>`<button class="chip" type="button" data-k="${x.k}" aria-pressed="${x===st}">${x.n}<small>${x.d}</small></button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{st=ST.find(x=>x.k===b.dataset.k);drawChips();startRadio()}))};
+const playerVars=x=>x.list?{listType:'playlist',list:x.list,autoplay:1,playsinline:1,rel:0,loop:1}:{autoplay:1,playsinline:1,rel:0,loop:1,playlist:x.v.slice(1).join(',')};
+const startRadio=()=>{if(!st)return;if(!m.paused)musicOff();radioOn=true;$('rskip').hidden=false;$('rstop').hidden=false;
+  if(!ytReady){pend=st;$('rmsg')&&($('rmsg').textContent=/github\.io$/.test(location.hostname)?'Loading…':'Open this page from your GitHub link to play the music.');return}
+  if(yp){try{yp.destroy()}catch(e){}}
+  $('rwrap').innerHTML='<div id="yt"></div>';
+  const x=st,first=x.list?undefined:x.v[0];
+  yp=new YT.Player('yt',{videoId:first,playerVars:playerVars(x),events:{
+    onReady:e=>{try{e.target.playVideo()}catch(_){}},
+    onError:()=>{if(x.list)ytCmd('nextVideo');else{const i=x.v.indexOf(yp.getVideoData?.().video_id);const rest=x.v.slice((i<0?0:i)+1).concat(x.v.slice(0,(i<0?0:i)));if(rest.length)yp.loadPlaylist(rest)}}
+  }})};
+window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(pend){pend=null;startRadio()}};
+if(/github\.io$/.test(location.hostname)){const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t)}else{$('rnote').hidden=false}
+$('rskip').addEventListener('click',()=>ytCmd('nextVideo'));
+$('rstop').addEventListener('click',()=>{ytCmd('stopVideo');radioOn=false;st=null;drawChips();$('rskip').hidden=true;$('rstop').hidden=true});
+drawChips();
+$('pp').addEventListener('click',()=>{if(radioOn&&m.paused){ytCmd('pauseVideo');radioOn=false;st=null;drawChips()}},true);
 
 /* ---- theater ---- */
 const v=$('thV');let cur=0,loopAll=false;
