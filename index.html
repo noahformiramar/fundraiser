@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noah for Miramar Fundraiser</title>
+<meta name="claude:search" content="Event screen for Noah Witherspoon's Miramar City Commission fundraiser: plays campaign music or a live house, country or rock stream, shows his video ads one by one or on a loop, and fades to a title screen with his logo and the word Fundraiser when nobody touches it.">
+<!--
+  IDEA: an event screen that lives on a TV or tablet: music underneath, ads on demand, and a title screen that takes over when the room stops touching it
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#03507d;--deep:#022f4c;--sky:#4a8ec4;--red:#c8283c;--blue:#2a75d3;--ink:#10283c;--mute:#53687a;--line:#d5e0ea;--bg:#e9eff5}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:17px/1.5 "Red Hat Display",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;padding-bottom:96px}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(14px,3vw,28px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:6px;border:0;font-weight:700;font-size:15px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:#fff}
+.btn.red{background:linear-gradient(#d8394c,#a81d2f);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 6px rgba(120,10,25,.3)}
+.btn.ghost{background:linear-gradient(#fff,#e6edf4);color:var(--navy);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.2)}
+.btn.glass{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px)}
+.btn svg{width:18px;height:18px}
+
+/* hero */
+.hero{position:relative;color:#fff;overflow:hidden;background:var(--deep)}
+.hero .bg{position:absolute;inset:0;background:url(hero.jpg) center 30%/cover}
+.hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(37,125,231,.72),rgba(2,47,90,.9))}
+.hero .in{position:relative;display:grid;place-items:center;text-align:center;padding:clamp(40px,8vw,90px) 0 clamp(36px,6vw,70px)}
+.hero img{width:min(78vw,560px);height:auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.35))}
+.hero .tag{margin-top:14px;font-weight:900;letter-spacing:.42em;text-indent:.42em;font-size:clamp(16px,2.6vw,24px)}
+.hero .date{margin-top:6px;opacity:.85;font-size:clamp(12px,3.2vw,15px);letter-spacing:.06em;text-transform:uppercase;padding:0 8px}
+.hero .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
+
+/* sections */
+.sec{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,28px);box-shadow:0 2px 10px rgba(3,40,70,.06)}
+.sec h2{font:400 clamp(28px,4.5vw,38px)/1.1 Georgia,serif}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.ad{position:relative;border:0;padding:0;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9;color:#fff;text-align:left;box-shadow:0 2px 10px rgba(3,40,70,.15)}
+.ad img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.ad:hover img{transform:scale(1.04)}
+.ad .ov{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,20,40,.85));display:flex;flex-direction:column;justify-content:flex-end;padding:12px 14px}
+.ad .ov b{font:400 24px/1.1 Georgia,serif;text-transform:uppercase}
+.ad .ov small{opacity:.85;font-size:13px;font-weight:700;letter-spacing:.06em}
+.ad .pl{position:absolute;top:50%;left:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#4a9ee0,#0a5c9c);box-shadow:0 0 0 3px #fff,0 4px 14px rgba(0,0,0,.4)}
+.ad .pl::after{content:"";position:absolute;left:23px;top:17px;border-left:18px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.new{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:900;letter-spacing:.08em;padding:2px 7px;border-radius:4px;margin-left:8px;vertical-align:3px}
+.give{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center}
+.give p{color:var(--mute);margin-top:8px}
+.give ul{list-style:none;padding:0;display:grid;gap:10px}
+.give li{display:flex;gap:12px;align-items:center;font-weight:700}
+.give li svg{flex:none;width:26px;height:26px}
+@media(max-width:720px){.give{grid-template-columns:1fr}}
+footer{margin:28px 0 0;padding:20px 0;text-align:center;font-size:13px;color:var(--mute)}
+.paid{display:inline-block;background:#fff;color:#111;padding:5px 12px;border:1px solid var(--line)}
+
+/* music bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradient(#0b5a92,#03406a);color:#fff;box-shadow:0 -4px 18px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom)}
+.bar .wrap{display:flex;align-items:center;gap:14px;height:80px}
+.pp{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.pp svg{width:22px;height:22px}
+.trk{flex:1;min-width:0}
+.trk b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk small{display:block;font-size:12px;opacity:.8;letter-spacing:.06em;text-transform:uppercase}
+.prog{height:5px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:7px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+.vol{flex:none;display:flex;align-items:center;gap:8px}
+.vol input{width:110px;accent-color:#fff}
+.vol svg{width:20px;height:20px}
+.eq{display:flex;gap:3px;align-items:flex-end;height:18px;margin-left:8px}
+.eq i{width:3px;background:#fff;border-radius:2px;height:30%}
+.playing .eq i{animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{50%{height:100%}}
+@media(max-width:560px){.vol input{width:70px}.eq{display:none}}
+
+/* theater */
+.th{position:fixed;inset:0;z-index:60;background:#000;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff}
+.th[hidden]{display:none}
+.th .top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:10px}
+.th .top b{font:400 22px Georgia,serif;text-transform:uppercase}
+.th .x{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-size:26px;line-height:1}
+.th video{width:100%;height:100%;object-fit:contain;background:#000}
+.th .bot{display:flex;justify-content:center;gap:10px;padding:12px 14px 18px;flex-wrap:wrap}
+.th .bot .btn{min-height:44px}
+
+/* attract / title screen */
+.at{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;background:var(--deep);opacity:0;visibility:hidden;transition:opacity 1.4s ease,visibility 1.4s;cursor:pointer}
+.at.on{opacity:1;visibility:visible}
+.at .bg{position:absolute;inset:-4%;background:url(hero.jpg) center 30%/cover;transform:scale(1);transition:transform 30s linear}
+.at.on .bg{transform:scale(1.12)}
+.at .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,rgba(37,125,231,.66),rgba(2,40,90,.92))}
+.at .c{position:relative;text-align:center;color:#fff}
+.at img{width:min(80vw,900px);height:auto;filter:drop-shadow(0 0 26px rgba(255,255,255,.4));opacity:0;transform:translateY(14px);transition:opacity 1.2s .5s,transform 1.2s .5s}
+.at .f{margin-top:clamp(10px,2vh,24px);font-weight:900;font-size:clamp(20px,4.2vw,54px);letter-spacing:.5em;text-indent:.5em;opacity:0;transition:opacity 1.2s 1.3s}
+.at .h{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,255,255,.75);font-size:14px;letter-spacing:.14em;text-transform:uppercase;opacity:0;transition:opacity 1s 2.4s}
+.at.on img{opacity:1;transform:none}.at.on .f,.at.on .h{opacity:1}
+@media (prefers-reduced-motion:reduce){.at .bg,.at.on .bg{transition:none;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="bg"></div>
+  <div class="wrap in">
+    <img src="logo.png" alt="Noah for Miramar Commissioner">
+    <div class="tag">FUNDRAISER</div>
+    <div class="date">Miramar City Commission · March 9, 2027</div>
+    <div class="acts">
+      <button class="btn red" type="button" id="playAll"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l12-7.5z"/></svg>Play all ads</button>
+      <button class="btn glass" type="button" id="showTitle"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Title screen</button>
+      <button class="btn glass" type="button" id="fs"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <style>
+  .radio .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+  .chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700}
+  .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .rrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+  .rbox{border-radius:10px;overflow:hidden;background:#0b2236;aspect-ratio:16/9;display:grid;place-items:center;color:#cfe0ee;text-align:center;padding:0;font-size:14px}
+  .rbox iframe{width:100%;height:100%;border:0;display:block}
+  .rbox p{padding:16px}
+  .rset label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+  .rset .in{display:flex;gap:8px}
+  .rset input{flex:1;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:6px;padding:0 12px;font:16px "Red Hat Display",sans-serif}
+  .rset .hint{font-size:14px;color:var(--mute);margin-top:10px}
+  .rset .hint a{color:var(--navy);font-weight:700}
+  .note{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:8px;background:#fff4d6;color:#5a4300}
+  @media(max-width:760px){.rrow{grid-template-columns:1fr}}
+  </style>
+  <section class="sec radio" aria-labelledby="radh">
+    <div class="eyebrow">Live radio</div>
+    <h2 id="radh">Play a live music stream</h2>
+    <div class="chips" id="chips"></div>
+    <div class="rrow">
+      <div class="rbox" id="rbox"><p>Pick a station, then press play.</p></div>
+      <div class="rset">
+        <label for="rurl" id="rlab">YouTube link for this station</label>
+        <div class="in"><input id="rurl" inputmode="url" placeholder="Paste a YouTube live link"><button class="btn red" type="button" id="rgo">Play</button></div>
+        <p class="hint">Need one? <a id="rfind" href="#" target="_blank" rel="noopener">Find a live stream on YouTube</a>, copy its link and paste it here. The page remembers each station's link on this device. If a stream says it can't be played here, try a different one.</p>
+        <p class="hint">The campaign track in the bar below pauses when live radio plays, and live radio pauses while an ad plays.</p>
+        <p class="note" id="rnote" hidden>Live radio plays when this page is opened from your GitHub site. Inside Claude, embedded YouTube players are blocked.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="adsh">
+    <div class="head">
+      <div><div class="eyebrow">Watch</div><h2 id="adsh">Our campaign ads</h2></div>
+    </div>
+    <div class="ads" id="ads"></div>
+  </section>
+
+  <section class="sec give" aria-labelledby="giveh">
+    <div>
+      <div class="eyebrow">Thank you for being here</div>
+      <h2 id="giveh">Help us bring change to Miramar</h2>
+      <p>Every contribution puts Noah's message in front of more Miramar voters before March 9. Ask any volunteer here tonight how to give.</p>
+    </div>
+    <ul>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/></svg>Fix drainage in Historic Miramar</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/></svg>Keep the incinerator out of our air</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/></svg>Audit every dollar the city spends</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap"><span class="paid">Paid for by Noah for Miramar Campaign Committee</span></footer>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <button class="pp" type="button" id="pp" aria-label="Play music"><svg id="ppi" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+    <div class="trk">
+      <small>Now playing</small>
+      <b>The Measured Step</b>
+      <div class="prog"><i id="prog"></i></div>
+    </div>
+    <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <label class="vol"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Music volume"></label>
+  </div>
+</div>
+<audio id="music" src="music/the-measured-step.mp3" loop preload="auto"></audio>
+
+<div class="th" id="th" hidden role="dialog" aria-modal="true" aria-label="Ad player">
+  <div class="top"><b id="thT"></b><button class="x" type="button" id="thX" aria-label="Close">×</button></div>
+  <video id="thV" playsinline controls></video>
+  <div class="bot"><button class="btn ghost" type="button" id="thLoop">Loop all: off</button><button class="btn glass" type="button" id="thNext">Next ad ›</button></div>
+</div>
+
+<div class="at" id="at" aria-hidden="true">
+  <div class="bg"></div>
+  <div class="c"><img src="logo.png" alt=""><div class="f">FUNDRAISER</div></div>
+  <div class="h">Tap anywhere to continue</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ADS=[
+  {id:'every-dollar',t:'Every Dollar',len:'0:43',isNew:true},
+  {id:'light-em-up',t:'He’s on Fire',len:'0:34'},
+  {id:'hope',t:'Hope',len:'0:30'}
+];
+$('ads').innerHTML=ADS.map((a,i)=>`<button class="ad" type="button" data-i="${i}" aria-label="Play ${a.t}"><img src="ads/${a.id}.jpg" alt=""><span class="pl"></span><span class="ov"><small>${a.len}${a.isNew?'<span class="new">NEW</span>':''}</small><b>“${a.t}”</b></span></button>`).join('');
+
+/* ---- music ---- */
+const m=$('music');let want=false,fadeT=null;
+const ICON_PLAY='<path d="M7 4.5v15l12-7.5z"/>',ICON_PAUSE='<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>';
+const setUI=()=>{const on=!m.paused;$('ppi').innerHTML=on?ICON_PAUSE:ICON_PLAY;$('pp').setAttribute('aria-label',on?'Pause music':'Play music');$('bar').classList.toggle('playing',on)};
+const target=()=>+$('vol').value;
+const fadeTo=(v,ms,done)=>{clearInterval(fadeT);const s=m.volume,t0=performance.now();fadeT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);m.volume=s+(v-s)*k;if(k>=1){clearInterval(fadeT);done&&done()}},30)};
+const musicOn=()=>{want=true;m.volume=0;m.play().then(()=>fadeTo(target(),900)).catch(()=>{});};
+const musicOff=(keepWant)=>{if(!keepWant)want=false;fadeTo(0,500,()=>m.pause())};
+$('pp').addEventListener('click',()=>{m.paused?musicOn():musicOff()});
+$('vol').addEventListener('input',()=>{clearInterval(fadeT);m.volume=target()});
+m.addEventListener('play',setUI);m.addEventListener('pause',setUI);
+m.addEventListener('timeupdate',()=>{if(m.duration)$('prog').style.width=(m.currentTime/m.duration*100)+'%'});
+
+/* ---- live radio (YouTube embed) ---- */
+const ST=[{k:'house',n:'House',q:'house music live radio 24/7'},{k:'country',n:'Country',q:'country music live radio 24/7'},{k:'rock',n:'Rock',q:'classic rock live radio 24/7'}];
+let st=ST[0],radioOn=false;
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const ytId=u=>{u=(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;const m=u.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/);return m?m[1]:''};
+const ytCmd=f=>{const fr=$('rbox').querySelector('iframe');if(fr)try{fr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'*')}catch(e){}};
+const drawChips=()=>{$('chips').innerHTML=ST.map(x=>`<button class="chip" type="button" data-k="${x.k}" aria-pressed="${x===st}">${x.n}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{st=ST.find(x=>x.k===b.dataset.k);drawChips();loadSt(false)}))};
+const loadSt=play=>{$('rlab').textContent='YouTube link for '+st.n;$('rurl').value=store.get('radio-'+st.k);$('rfind').href='https://www.youtube.com/results?search_query='+encodeURIComponent(st.q)+'&sp=EgJAAQ%253D%253D';if(play)startRadio()};
+const startRadio=()=>{const id=ytId($('rurl').value);if(!id){$('rbox').innerHTML='<p>That doesn\u2019t look like a YouTube link. Copy the link from the stream and paste it here.</p>';return}
+  store.set('radio-'+st.k,$('rurl').value.trim());
+  if(!m.paused)musicOff();
+  $('rbox').innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&enablejsapi=1&playsinline=1" allow="autoplay; encrypted-media" title="${st.n} live stream"></iframe>`;radioOn=true};
+$('rgo').addEventListener('click',startRadio);
+$('rurl').addEventListener('keydown',e=>{if(e.key==='Enter')startRadio()});
+if(!/github\.io$/.test(location.hostname))$('rnote').hidden=false;
+drawChips();loadSt(false);
+$('pp').addEventListener('click',()=>{if(radioOn&&m.paused){ytCmd('pauseVideo');radioOn=false}},true);
+
+/* ---- theater ---- */
+const v=$('thV');let cur=0,loopAll=false;
+const load=i=>{cur=(i+ADS.length)%ADS.length;const a=ADS[cur];$('thT').textContent='“'+a.t+'”';v.src='ads/'+a.id+'.mp4';v.poster='ads/'+a.id+'.jpg';v.play().catch(()=>{})};
+const open=(i,all)=>{loopAll=!!all;$('thLoop').textContent='Loop all: '+(loopAll?'on':'off');$('th').hidden=false;if(!m.paused)musicOff(true);if(radioOn)ytCmd('pauseVideo');load(i);hideTitle()};
+const close=()=>{v.pause();v.removeAttribute('src');v.load();$('th').hidden=true;if(radioOn)ytCmd('playVideo');else if(want)musicOn();poke()};
+document.querySelectorAll('.ad').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.i,false)));
+$('playAll').addEventListener('click',()=>open(0,true));
+$('thX').addEventListener('click',close);
+$('thNext').addEventListener('click',()=>load(cur+1));
+$('thLoop').addEventListener('click',()=>{loopAll=!loopAll;$('thLoop').textContent='Loop all: '+(loopAll?'on':'off')});
+v.addEventListener('ended',()=>{if(loopAll)load(cur+1);else close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('th').hidden)close()});
+
+/* ---- title screen: on button, or after 45s idle ---- */
+const at=$('at');const IDLE=45000;let idleT=null;
+const showTitle=()=>{at.classList.add('on');at.setAttribute('aria-hidden','false')};
+const hideTitle=()=>{at.classList.remove('on');at.setAttribute('aria-hidden','true')};
+const poke=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if($('th').hidden)showTitle()},IDLE)};
+$('showTitle').addEventListener('click',e=>{e.stopPropagation();showTitle()});
+at.addEventListener('click',()=>{hideTitle();poke()});
+['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(!at.classList.contains('on'))poke()},{passive:true}));
+addEventListener('scroll',()=>{if(!at.classList.contains('on'))poke()},{passive:true});
+poke();
+
+/* ---- full screen ---- */
+$('fs').addEventListener('click',()=>{const d=document.documentElement;const fn=d.requestFullscreen||d.webkitRequestFullscreen;if(document.fullscreenElement){document.exitFullscreen()}else if(fn){try{fn.call(d)}catch(e){}}});
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fs').hidden=true;
+}
+</script>
+</body>
+</html>
